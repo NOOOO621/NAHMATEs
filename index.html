@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ISU Fans Hub V24 REAL</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body { margin:0; font-family:'Segoe UI'; background:linear-gradient(135deg,#e0f7fa,#fce4ec); }
+header { background:#0a3d62; color:white; padding:20px; text-align:center; }
+nav { display:flex; flex-wrap:wrap; justify-content:center; background:#1e3799; }
+nav a { color:white; padding:12px; cursor:pointer; }
+nav a:hover { background:#4a69bd; }
+.section { display:none; padding:20px; }
+.active { display:block; }
+.search { width:100%; padding:10px; margin-bottom:10px; border-radius:10px; border:none; }
+.card { background:white; margin:6px 0; padding:10px; border-radius:12px; display:flex; justify-content:space-between; cursor:pointer; }
+.card:hover { background:#dfe4ea; }
+.modal { display:none; position:fixed; width:100%; height:100%; background:rgba(0,0,0,0.7); justify-content:center; align-items:center; }
+.modal-box { background:white; padding:20px; border-radius:15px; width:300px; text-align:center; }
+.jump { background:white; padding:15px; margin:10px 0; border-radius:12px; }
+.game-box { background:white; padding:20px; border-radius:12px; text-align:center; }
+</style>
+</head>
+
+<body>
+
+<header><h1>⛸️ ISU Fans Hub V24 REAL</h1></header>
+
+<nav>
+<a onclick="show('home')">🏠 Home</a>
+<a onclick="show('men')">Men</a>
+<a onclick="show('women')">Women</a>
+<a onclick="show('pairs')">Pairs</a>
+<a onclick="show('dance')">Ice Dance</a>
+<a onclick="show('game')">🎮 Game</a>
+<a onclick="show('fav')">⭐ Favorites</a>
+</nav>
+
+<!-- HOME -->
+<div id="home" class="section active">
+<h2>Welcome to ISU Fans Hub</h2>
+<p>Learn jumps and explore skaters.</p>
+
+<div class="jump"><b>Axel</b> – forward takeoff, extra half rotation</div>
+<div class="jump"><b>Toe Loop</b> – toe-assisted, easiest jump</div>
+<div class="jump"><b>Salchow</b> – inside edge takeoff</div>
+<div class="jump"><b>Loop</b> – same edge takeoff/landing</div>
+<div class="jump"><b>Flip</b> – inside edge + toe</div>
+<div class="jump"><b>Lutz</b> – outside edge + toe (hardest)</div>
+</div>
+
+<!-- GAME -->
+<div id="game" class="section">
+<div class="game-box">
+<h2>🎮 Guess the Skater</h2>
+<p id="gameScore"></p>
+<input id="guess" placeholder="Enter skater name">
+<br><br>
+<button onclick="checkGuess()">Guess</button>
+<button onclick="newGame()">New Skater</button>
+<p id="result"></p>
+</div>
+</div>
+
+<!-- ORIGINAL SECTIONS -->
+<div id="men" class="section"><input class="search" onkeyup="searchList(this.value,'men')" placeholder="Search Men..."><div id="menList"></div></div>
+<div id="women" class="section"><input class="search" onkeyup="searchList(this.value,'women')" placeholder="Search Women..."><div id="womenList"></div></div>
+<div id="pairs" class="section"><input class="search" onkeyup="searchList(this.value,'pairs')" placeholder="Search Pairs..."><div id="pairsList"></div></div>
+<div id="dance" class="section"><input class="search" onkeyup="searchList(this.value,'dance')" placeholder="Search Ice Dance..."><div id="danceList"></div></div>
+<div id="fav" class="section"><h2>⭐ Favorites</h2><div id="favList"></div></div>
+
+<div id="modal" class="modal" onclick="closeModal()">
+<div class="modal-box" onclick="event.stopPropagation()">
+<h2 id="mName"></h2>
+<p id="mScore"></p>
+<button onclick="saveFav()">⭐ Save</button>
+</div>
+</div>
+
+<script>
+
+/* NAV */
+function show(id){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+
+/* 🔥 KEEP YOUR FULL DATA HERE (unchanged) */
+const men = [...];
+const women = [...];
+const pairs = [...];
+const dance = [...];
+
+/* GAME LOGIC */
+let allSkaters = [];
+let answer;
+
+function buildGamePool(){
+allSkaters = [...men, ...women, ...pairs, ...dance];
+}
+
+function newGame(){
+answer = allSkaters[Math.floor(Math.random()*allSkaters.length)];
+gameScore.innerText = "Score: " + answer[1];
+result.innerText = "";
+guess.value = "";
+}
+
+function checkGuess(){
+let g = guess.value.toLowerCase();
+if(answer[0].toLowerCase().includes(g)){
+result.innerText = "✅ Correct! " + answer[0];
+} else {
+result.innerText = "❌ Wrong! It was " + answer[0];
+}
+}
+
+/* ORIGINAL CODE */
+function render(data,id){
+const c=document.getElementById(id);
+c.innerHTML="";
+data.forEach((s,i)=>{
+let d=document.createElement("div");
+d.className="card";
+d.innerHTML = `#${i+1} ${s[0]} <span>${s[1]}</span>`;
+d.onclick=()=>openProfile(s);
+c.appendChild(d);
+});
+}
+
+function searchList(v,t){
+render(window[t].filter(x=>x[0].toLowerCase().includes(v.toLowerCase())),t+"List");
+}
+
+let current;
+function openProfile(s){
+current=s;
+mName.innerText=s[0];
+mScore.innerText="PB: "+s[1];
+modal.style.display="flex";
+}
+function closeModal(){modal.style.display="none";}
+
+function saveFav(){
+let f = JSON.parse(localStorage.getItem("fav")||"[]");
+if(!f.find(x => x[0] === current[0])) f.push(current);
+localStorage.setItem("fav", JSON.stringify(f));
+loadFav();
+}
+
+function loadFav(){
+let f = JSON.parse(localStorage.getItem("fav")||"[]");
+favList.innerHTML = "";
+f.forEach((x,i)=>{
+let d = document.createElement("div");
+d.className = "card";
+d.innerHTML = `⭐ ${x[0]} <span>${x[1]}</span>`;
+d.onclick = () => removeFav(i);
+favList.appendChild(d);
+});
+}
+
+function removeFav(i){
+let f = JSON.parse(localStorage.getItem("fav")||"[]");
+f.splice(i,1);
+localStorage.setItem("fav",JSON.stringify(f));
+loadFav();
+}
+
+/* INIT */
+render(men,"menList");
+render(women,"womenList");
+render(pairs,"pairsList");
+render(dance,"danceList");
+loadFav();
+buildGamePool();
+newGame();
+
+</script>
+
+</body>
+</html>
